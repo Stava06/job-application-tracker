@@ -1,0 +1,8 @@
+# Real inbox data and anything derived from it. Never commit.
+evals/data/private/
+evals/out/
+evals/predictions*.json
+# Real sheet IDs.
+lib/config.ts
+node_modules/
+.DS_Store

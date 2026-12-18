@@ -1,0 +1,132 @@
+[
+  {
+    "message_id": "sample-01",
+    "thread_id": "sample-01",
+    "subject": "Your application was viewed by Hexwave",
+    "date": "Wed, 16 Dec 2026 09:12:00 +0000",
+    "from": {
+      "name": "LinkedIn",
+      "email": "jobs-noreply@linkedin.com"
+    },
+    "body_plain": "Your application was viewed by Hexwave. AI Engineer. Hexwave - Tel Aviv District, Israel. Applied on LinkedIn 15 Dec.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-01"
+  },
+  {
+    "message_id": "sample-02",
+    "thread_id": "sample-02",
+    "subject": "Alex, your application was sent to Brightforge",
+    "date": "Tue, 15 Dec 2026 14:03:00 +0000",
+    "from": {
+      "name": "LinkedIn",
+      "email": "jobs-noreply@linkedin.com"
+    },
+    "body_plain": "Your application was sent to Brightforge. Malware Researcher. Brightforge - Netanya, Israel. You can track your application on LinkedIn.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-02"
+  },
+  {
+    "message_id": "sample-03",
+    "thread_id": "sample-03",
+    "subject": "Thanks for applying to Globex",
+    "date": "Tue, 15 Dec 2026 18:40:00 +0000",
+    "from": {
+      "name": "Globex Careers",
+      "email": "careers-noreply@globex.example"
+    },
+    "body_plain": "Hi Alex, thank you for your interest in Globex. We have received your application and our team will review it. If your experience matches the role, we will be in touch.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-03"
+  },
+  {
+    "message_id": "sample-04",
+    "thread_id": "sample-04",
+    "subject": "Initech: next step for SecOps Engineer",
+    "date": "Wed, 16 Dec 2026 07:30:00 +0000",
+    "from": {
+      "name": "Initech Recruiting",
+      "email": "no-reply@greenhouse-mail.io"
+    },
+    "body_plain": "",
+    "body_html": "<p>Hi Alex,</p><p>Thanks for applying for the <b>SecOps Engineer</b> position at Initech. As a next step we'd like you to complete a short home assignment. You have 5 days to submit it.</p>",
+    "message_url": "https://mail.example/sample-04"
+  },
+  {
+    "message_id": "sample-05",
+    "thread_id": "sample-05",
+    "subject": "Interview invitation - Junior Full-Stack Developer at Covo",
+    "date": "Wed, 16 Dec 2026 10:05:00 +0000",
+    "from": {
+      "name": "Covo Talent",
+      "email": "covo@comeet-notifications.com"
+    },
+    "body_plain": "Hi Alex, we enjoyed reading your application for Junior Full-Stack Developer and would like to invite you to a 45-minute video interview. Please pick a slot that suits you.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-05"
+  },
+  {
+    "message_id": "sample-06",
+    "thread_id": "sample-06",
+    "subject": "Your application to Northwind Group",
+    "date": "Wed, 16 Dec 2026 08:20:00 +0000",
+    "from": {
+      "name": "Northwind Group HR",
+      "email": "jobs@northwind.example"
+    },
+    "body_plain": "Dear Alex, thank you for applying for Software Engineer (Mid Level). After careful review we have decided to move forward with other candidates. We wish you every success.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-06"
+  },
+  {
+    "message_id": "sample-07",
+    "thread_id": "sample-07",
+    "subject": "Application received: Backend Engineer",
+    "date": "Wed, 16 Dec 2026 11:00:00 +0000",
+    "from": {
+      "name": "Acme Robotics",
+      "email": "talent@acmerobotics.example"
+    },
+    "body_plain": "Hi Alex, this confirms we received your application for Backend Engineer at Acme Robotics. We review every application and will contact you within two weeks.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-07"
+  },
+  {
+    "message_id": "sample-08",
+    "thread_id": "sample-08",
+    "subject": "Top posts in Tech Israel this week",
+    "date": "Wed, 16 Dec 2026 06:00:00 +0000",
+    "from": {
+      "name": "Glassdoor Community",
+      "email": "community@glassdoor.com"
+    },
+    "body_plain": "Trending: How did your last interview go? Share your application tips. 'I applied to 40 jobs and got 3 interviews' - 120 comments.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-08"
+  },
+  {
+    "message_id": "sample-09",
+    "thread_id": "sample-09",
+    "subject": "Globex is hiring: Software Engineer, AI",
+    "date": "Wed, 16 Dec 2026 05:30:00 +0000",
+    "from": {
+      "name": "LinkedIn Job Alerts",
+      "email": "jobalerts-noreply@linkedin.com"
+    },
+    "body_plain": "Globex is hiring. Software Engineer, AI - Tel Aviv. Be an early applicant. Apply now. 12 more jobs for you.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-09"
+  },
+  {
+    "message_id": "sample-10",
+    "thread_id": "sample-10",
+    "subject": "This week: agents, evals and interview prep",
+    "date": "Tue, 15 Dec 2026 16:00:00 +0000",
+    "from": {
+      "name": "AI Weekly",
+      "email": "hello@aiweekly.example"
+    },
+    "body_plain": "In this issue: how to evaluate LLM agents, a new open-source eval harness, and 10 interview questions for AI engineers. Read online.",
+    "body_html": "",
+    "message_url": "https://mail.example/sample-10"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "_about": "Synthetic sample set (fictional companies), mirroring the kinds of email in my real inbox. row refers to existing-rows.json; null means no row should match.",
+  "sample-01": {"update": "yes", "stage": "Viewed", "company": "Hexwave", "row": 2},
+  "sample-02": {"update": "yes", "stage": "Applied", "company": "Brightforge", "row": 4, "note": "Two Brightforge rows; the role picks row 4"},
+  "sample-03": {"update": "yes", "stage": "Applied", "company": "Globex", "row": 5, "note": "Role not named, two Globex rows: the hard case. Dated 15 Dec, like row 5"},
+  "sample-04": {"update": "yes", "stage": "Assignment", "company": "Initech", "row": 12},
+  "sample-05": {"update": "yes", "stage": "Interview", "company": "Covo", "row": 9},
+  "sample-06": {"update": "yes", "stage": "Rejected", "company": "Northwind Group", "row": 6},
+  "sample-07": {"update": "yes", "stage": "Applied", "company": "Acme Robotics", "row": null, "note": "New company: should add a row"},
+  "sample-08": {"update": "no", "note": "Community digest that mentions interviews and applications"},
+  "sample-09": {"update": "no", "note": "Job alert for a company already in the sheet"},
+  "sample-10": {"update": "no", "note": "Newsletter about interview prep"}
+}

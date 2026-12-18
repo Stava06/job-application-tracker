@@ -1,0 +1,23 @@
+[
+  { "row": 2, "company": "Hexwave", "role": "AI Engineer", "stage": "Viewed", "applied": "2026-12-15" },
+  { "row": 3, "company": "Brightforge", "role": "Software Engineer - Brightforge Security", "stage": "Applied", "applied": "2026-12-15" },
+  { "row": 4, "company": "Brightforge", "role": "Malware Researcher", "stage": "Applied", "applied": "2026-12-15" },
+  { "row": 5, "company": "Globex", "role": "Role unknown", "stage": "Applied", "applied": "2026-12-15" },
+  { "row": 6, "company": "Northwind Group", "role": "Software Engineer (Mid Level)", "stage": "Applied", "applied": "2026-12-15" },
+  { "row": 7, "company": "Initech", "role": "Forward Deployed Engineer (FDE) – AI Transformation", "stage": "Applied", "applied": "2026-12-15" },
+  { "row": 8, "company": "Ridgeline Real Estate Group (RRE)", "role": "Artificial Intelligence Engineer", "stage": "Applied", "applied": "2026-12-15" },
+  { "row": 9, "company": "Covo", "role": "Junior Full-Stack Developer", "stage": "Applied", "applied": "2026-12-15" },
+  { "row": 10, "company": "Globex", "role": "Role unknown", "stage": "Applied", "applied": "2026-12-14" },
+  { "row": 11, "company": "Testra Group Ltd", "role": "Automation Developer – Web & Mobile #8100", "stage": "Applied", "applied": "2026-12-14" },
+  { "row": 12, "company": "Initech", "role": "SecOps Engineer", "stage": "Applied", "applied": "2026-12-14" },
+  { "row": 13, "company": "Lumen Lasers", "role": "Junior Android SW Engineer", "stage": "Applied", "applied": "2026-12-14" },
+  { "row": 14, "company": "Crewlink", "role": "Junior Platform Engineer", "stage": "Rejected", "applied": "2026-12-08" },
+  { "row": 15, "company": "Panthera", "role": "Integration Specialist", "stage": "Applied", "applied": "2026-12-08" },
+  { "row": 16, "company": "Mazeline", "role": "Junior Professional Services Engineer", "stage": "Applied", "applied": "2026-12-08" },
+  { "row": 17, "company": "Transcribo.ai", "role": "Junior IT & AI Automation Developer", "stage": "Applied", "applied": "2026-12-07" },
+  { "row": 18, "company": "Pixel Guild (Women in Games)", "role": "Cloud Security Engineer (DevSecOps)", "stage": "Applied", "applied": "2026-12-06" },
+  { "row": 19, "company": "Skyward", "role": "AI-Native Junior Software Engineer", "stage": "Rejected", "applied": "2026-12-01" },
+  { "row": 20, "company": "Bastion Software", "role": "Software Developer - AI Security", "stage": "Rejected", "applied": "2026-11-27" },
+  { "row": 21, "company": "Vastly Data", "role": "Software Engineer - New College Grad", "stage": "Applied", "applied": "2026-11-26" },
+  { "row": 22, "company": "Infinistore", "role": "Junior Software Engineer", "stage": "Applied", "applied": "2026-11-26" }
+]
