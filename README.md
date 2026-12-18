@@ -150,6 +150,10 @@ The guardrails I wrote into that prompt:
 
 It did, and it reported what it couldn't finish. Zapier tool calls kept hanging, so it scored 11 cases instead of 15, and it said so.
 
+## Second pipeline: how much of my inbox is noise?
+
+[`analysis/`](analysis/) applies the same approach to a wider question. It sorted 602 emails from 30 days into categories with 21 batched LLM calls on the cheaper tier. **67% were noise, and Gmail's tabs left 64% of that noise in Primary or Updates.** It also shows a reliability gap: the model's categories were consistent, but its "worth reading" judgement contradicted itself on repeated emails, so the headline number doesn't use it.
+
 ## Repository layout
 
 | Path | What it is |
@@ -163,6 +167,7 @@ It did, and it reported what it couldn't finish. Zapier tool calls kept hanging,
 | `evals/build-dataset.ts`, `eval-workflow.ts`, `score.ts` | The eval pipeline |
 | `evals/text.test.ts` | Unit tests (`node --test evals/`) |
 | `docs/v2-agent-prompt.md` | The prompt given to the agent that built and shipped v2 |
+| `analysis/` | Inbox noise analysis: workflow, report script and results |
 
 ## Next steps
 

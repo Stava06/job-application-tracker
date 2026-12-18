@@ -6,3 +6,6 @@ evals/predictions*.json
 lib/config.ts
 node_modules/
 .DS_Store
+
+# Inbox analysis results (real mail metadata).
+analysis/out/
