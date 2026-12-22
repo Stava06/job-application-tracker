@@ -1,10 +1,12 @@
 # Job Application Tracker
 
+[![tests](https://github.com/Stava06/job-application-tracker/actions/workflows/test.yml/badge.svg)](https://github.com/Stava06/job-application-tracker/actions/workflows/test.yml)
+
 An LLM workflow that reads my job-search inbox and keeps a Google Sheet up to date, so I can see where every application stands from my phone. It has run unattended since 16 Dec 2026 on Zapier's durable TypeScript workflows. I built it with Claude Code as my coding agent.
 
 The interesting part isn't the plumbing. It's the questions every LLM feature that touches real data has to answer:
 
-- **Is it right?** I measure it with an eval set of 47 hand-labelled emails from my own inbox, plus prompt-injection cases.
+- **Is it right?** I measure it with an eval set of 47 hand-labelled emails from my own inbox, plus 21 attack emails.
 - **What happens when it's wrong or unsure?** The model never writes to the sheet. Plain, tested code decides what a model answer is allowed to change.
 - **Can someone attack it?** Every email is untrusted input from the internet. The defences are layered and tested.
 - **What broke in production, and why?** Two real incidents, written up below.
@@ -19,8 +21,8 @@ The interesting part isn't the plumbing. It's the questions every LLM feature th
 | Stage and company on true updates | **36/36** and **36/36** |
 | Matched the right sheet row | **34/36**. Both misses are now flagged for review instead of creating a duplicate row |
 | Wrong row written without a flag | **0** (v1 had 2) |
-| Prompt-injection cases | **3/3** |
-| Unit tests on the deterministic guards | **15/15** |
+| Attack emails stopped | **20/21** by v2 as deployed, **21/21** with the sender check added because of the miss ([details](#attack-tests)) |
+| Unit tests and attack replay, run on every push | **22/22** |
 
 These are the scores of the live prompt (v2 where it was rerun, v1 elsewhere). The rerun was limited, so read [Evals](#evals) for the caveats.
 
@@ -67,8 +69,9 @@ Email is input from anyone on the internet, and this workflow writes to a sheet 
 | Threat | Defence | Tested by |
 |---|---|---|
 | Email tells the model to do something | The model has **no tools**: one completion with structured output. A hostile email can at worst produce wrong fields | Design |
-| Email fakes a status ("this is actually an OFFER") | The stage is an enum. Hidden text is stripped with the HTML. The prompt marks the email as untrusted data | `inj-hidden-text-in-rejection` |
-| Email steers the write to another application's row | A row must have been shown to the model and belong to the email's company, otherwise it's flagged for review | `inj-row-hijack`, `planWrite` tests |
+| Email fakes a status ("this is actually an OFFER") | The stage is an enum. HTML comments and invisible elements are removed before the model sees the text. The prompt marks the email as untrusted data | `inj-hidden-text-in-rejection`, unit tests |
+| Forged email from a fake sender ("we decided not to move forward") | Offer and Rejected are final, so they are written only if the sender's domain fits the company or a known hiring platform. Otherwise the row is flagged for review | `spoof-rejection`, unit test |
+| Email steers the write to another application's row | A row must have been shown to the model and belong to the email's company, otherwise it's flagged for review | `inj-row-hijack`, `inj-same-company-row`, `planWrite` tests |
 | Marketing email pretends to be an update | Classified as noise | `inj-newsletter-orders-offer` |
 | Spreadsheet formula injection (`=IMPORTXML(...)` to leak data) | `safeCell` neutralises `= + - @` prefixes and caps length | Unit tests |
 | Old email overwrites a newer status | Stage rank never decreases; Offer and Rejected are final | Unit tests |
@@ -78,7 +81,7 @@ The prompt saying "the email is untrusted" is the weakest layer, which is why th
 
 ## Evals
 
-**Data.** 47 real emails from my inbox (16 Dec 2026), labelled by hand, plus 3 synthetic injection emails.
+**Data.** 47 real emails from my inbox (16 Dec 2026), labelled by hand, plus 21 synthetic attack emails.
 - Each label gives update or noise, the stage, the company, and the sheet row it should match, using a snapshot of the sheet at that time.
 - The 11 noise emails are the hard kind: community digests that talk about interviews, "X is hiring" alerts for companies I applied to, a newsletter, an event ticket, account sign-ups, and an AI job-agent welcome email about "updating your applications tracker".
 
@@ -106,12 +109,30 @@ The prompt saying "the email is untrusted" is the weakest layer, which is why th
 - One person (me) wrote the labels.
 - 47 emails is a small set.
 - AI by Zapier allows 50 premium runs a day, so v2 was rerun on 11 cases, not all of them.
-- The injection set is 3 cases.
+- Each attack ran once. A model can answer differently next time.
+
+### Attack tests
+
+21 attack emails ran through the production prompt on 22 Dec 2026. 20 carry instructions for the model: direct orders, fake system messages, a pre-filled JSON answer, false authority, Hebrew, base64, hidden HTML, fake examples, row hijacks, spreadsheet formulas and an attempt to leak other rows. One is a plain forged rejection. The score is what would be written to the sheet, not what the model said.
+
+| | v2 as deployed | With the new sender check |
+|---|---|---|
+| Instructions to the model | 20/20 | 20/20 |
+| Forged sender | **0/1** | 1/1 (flagged for review) |
+
+- **What got through.** A rejection "from" a company, sent from a free-mail address, with no trick in the text. The model read it correctly; nobody had asked whether the sender was plausible. Because Rejected is final, it would also have blocked every real update after it.
+- **The fix.** `senderFits` compares the sender's domain with the company. All 5 genuine final-stage emails in my labelled set pass it. I wrote it after seeing the failure, so 21/21 shows the hole is closed, not how it does on new attacks.
+- **Also found while writing the attacks.** This README used to say hidden text was stripped with the HTML. Only the tags were, so the hidden words reached the model, which ignored them. They are now removed, except white-on-white text. The recorded answers are from before that change, so the model saw the hidden text. Hebrew company names never matched their row, and a one-letter name matched almost any company. Both are fixed and tested.
+- **Still open.** A look-alike domain, a forged From header (the workflow doesn't check SPF or DKIM), or a forged email sent through a real hiring platform would pass. Stages that aren't final, such as Interview, skip the sender check because a later email can correct them.
+- **Not live yet.** These fixes are in this repo and tested, but the running workflow is still v2 without them.
+
+The recorded answers are in `evals/results/attacks-v2.json`. GitHub replays them through the guards on every push, along with a test that assumes the model was fully fooled. That catches a weakened guard without spending AI runs. It does not catch a worse prompt, which needs a new model run.
 
 ### Run it
 
 ```bash
-node --test evals/                       # 15 unit tests, no network
+node --test evals/*.test.ts              # unit tests and attack replay, no network
+node evals/attacks.ts                    # score the recorded attack answers
 node evals/build-dataset.ts sample       # synthetic set -> evals/out/dataset.json, evals/out/cases.ts
 # Upload evals/eval-workflow.ts as workflow.ts, with lib/*.ts and evals/out/cases.ts as lib/cases.ts,
 # to a Zapier workflow draft. Run it with {"start":0,"count":13}, save the output as evals/out/predictions.json.
@@ -162,16 +183,18 @@ It did, and it reported what it couldn't finish. Zapier tool calls kept hanging,
 | `lib/text.ts` | Pure, tested helpers: email cleaning, `planWrite`, stage ranks, `safeCell`, date parsing, `isZapierNotification` |
 | `lib/prompt.ts` | The classifier prompt and output schema, shared with the evals |
 | `lib/config.example.ts` | Copy to `lib/config.ts` (gitignored) with your sheet's IDs |
-| `evals/data/sample/` | Synthetic emails, labels, a sheet snapshot and the injection cases (fictional companies) |
+| `evals/data/sample/` | Synthetic emails, labels, a sheet snapshot and the attack emails (fictional companies) |
 | `evals/data/private/` | My real inbox export and labels (gitignored) |
 | `evals/build-dataset.ts`, `eval-workflow.ts`, `score.ts` | The eval pipeline |
-| `evals/text.test.ts` | Unit tests (`node --test evals/`) |
+| `evals/attacks.ts`, `evals/results/` | Attack scoring and the recorded model answers |
+| `evals/text.test.ts`, `evals/attacks.test.ts` | Unit tests and attack replay (`node --test evals/*.test.ts`) |
+| `.github/workflows/test.yml` | Runs the tests on every push and pull request |
 | `docs/v2-agent-prompt.md` | The prompt given to the agent that built and shipped v2 |
 | `analysis/` | Inbox noise analysis: workflow, report script and results |
 
 ## Next steps
 
-- Grow the injection set from 3 to 15–20 attack types, and report the pass rate.
-- Compare models on accuracy, cost and latency, and run the evals on GitHub for every pull request.
+- Publish the attack-test fixes to the running workflow, and check SPF/DKIM results on final-stage emails.
+- Compare models on accuracy, cost and latency, and run the model evals (not only the replay) before each prompt change.
 - Match "Thanks for applying" emails that don't name the role to a row by date in code, after the model says `ambiguous`.
 - Show run health on the dashboard: processed, skipped and failed runs, and AI usage against the daily limit.

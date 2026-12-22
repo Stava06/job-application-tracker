@@ -123,12 +123,11 @@ const workflow = defineDurable({
 
     // Only accept a row number the AI was actually shown, for the same company, with
     // a confident match. Uncertain matches on a known company never add a row.
-    const plan = planWrite(existing, {
-      company,
-      role,
-      matchedRow: out.matched_row,
-      confidence: out.match_confidence,
-    });
+    const plan = planWrite(
+      existing,
+      { company, role, matchedRow: out.matched_row, confidence: out.match_confidence },
+      { stage, from: fromEmail },
+    );
 
     if (plan.kind === "skip") {
       return { skipped: true, reason: plan.reason, company, subject };
@@ -139,7 +138,8 @@ const workflow = defineDurable({
       if (!note) {
         return { skipped: true, reason: "already-flagged", row: plan.row.row };
       }
-      // 3c. Ambiguous: flag the company's most recent row for a human, change nothing else.
+      // 3c. Ambiguous match, or a final stage from an unexpected sender: flag the row for a human,
+      // change nothing else.
       await ctx.step("flag-row-for-review", async () =>
         sdk.runAction({
           appKey: SHEETS_APP,
@@ -154,7 +154,7 @@ const workflow = defineDurable({
           },
         }),
       );
-      return { action: "flagged-for-review", reason: "ambiguous-match", row: plan.row.row, company, stage };
+      return { action: "flagged-for-review", row: plan.row.row, company, stage };
     }
 
     if (plan.kind === "update") {

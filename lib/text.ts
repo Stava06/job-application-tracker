@@ -19,8 +19,17 @@ export function asStage(v: unknown): Stage | null {
   return typeof v === "string" && (STAGES as readonly string[]).includes(v) ? (v as Stage) : null;
 }
 
+// Text a person can't see is where instructions to the AI get hidden, so drop it: HTML comments
+// and elements styled as invisible. Only elements holding plain text are removed, because real
+// emails put font-size:0 on layout wrappers around visible content. White-on-white text is not
+// caught: white is also normal on coloured buttons.
+const HIDDEN =
+  /<([a-z][a-z0-9]*)\b(?=[^>]*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*[01](?:px|pt|em)?\s*[;"'!]|opacity\s*:\s*0(?:\.0+)?\s*[;"'!]))[^>]*>[^<]*<\/\1\s*>/gi;
+
 export function htmlToText(html: string): string {
   return html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(HIDDEN, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<[^>]+>/g, " ")
@@ -91,19 +100,26 @@ export function isZapierNotification(email: string): boolean {
 // ---- v2: matching guards -----------------------------------------------------
 
 // Loose company comparison ("Bastion Software Technologies" = "Bastion Software").
+// Letters of any alphabet count, so Hebrew names work.
 export function companyKey(s: string): string {
-  return (s ?? "")
+  const words = (s ?? "")
     .toLowerCase()
     .replace(/\(.*?\)/g, " ")
-    .replace(/\b(ltd|inc|software|technologies|group|security)\b/g, " ")
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+  const key = words
+    .replace(/\b(ltd|inc|software|technologies|group|security)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return key || words; // a name made only of generic words keeps them
 }
 
 export function sameCompany(a: string, b: string): boolean {
   const x = companyKey(a);
   const y = companyKey(b);
-  return !!x && !!y && (x.includes(y) || y.includes(x));
+  if (!x || !y) return false;
+  // Whole words only: "o" must not match "Covo".
+  return x.replaceAll(" ", "") === y.replaceAll(" ", "") || ` ${x} `.includes(` ${y} `) || ` ${y} `.includes(` ${x} `);
 }
 
 export type TrackerRow = { row: number; company: string; role: string; stage: string; applied: string; notes: string };
@@ -114,12 +130,25 @@ export type WritePlan =
   | { kind: "review"; row: TrackerRow }
   | { kind: "skip"; reason: "ambiguous-match" };
 
+// Hiring platforms that send mail on behalf of many companies.
+const PLATFORMS = ["linkedin.com", "comeet-notifications.com", "greenhouse-mail.io", "lever.co", "ashbyhq.com", "myworkday.com", "smartrecruiters.com"];
+
+// Does the sender's domain fit the company it speaks for? This stops a casual forgery from an
+// unrelated address, not a look-alike domain or a forged From header.
+export function senderFits(fromEmail: string, company: string): boolean {
+  const domain = (fromEmail.toLowerCase().split("@")[1] ?? "").trim();
+  if (PLATFORMS.some((p) => domain === p || domain.endsWith(`.${p}`))) return true;
+  const key = companyKey(company).replaceAll(" ", "");
+  return key.length >= 3 && domain.replace(/[^\p{L}\p{N}]+/gu, "").includes(key);
+}
+
 // Decides what an application update may write. The AI's matched_row is only
 // accepted if it names a row the AI was shown; anything uncertain about a
 // company that is already in the sheet becomes a REVIEW note, never a new row.
 export function planWrite(
   existing: TrackerRow[],
   ai: { company: string; role: string; matchedRow: unknown; confidence: unknown },
+  email?: { stage: Stage; from: string },
 ): WritePlan {
   const confidence = String(ai.confidence ?? "").trim().toLowerCase();
   const ambiguous = confidence !== "exact" && confidence !== "likely";
@@ -128,7 +157,11 @@ export function planWrite(
   const match = existing.find((r) => r.row === n && sameCompany(r.company, ai.company));
   const companyRows = existing.filter((r) => sameCompany(r.company, ai.company));
 
-  if (match && !ambiguous) return { kind: "update", row: match };
+  if (match && !ambiguous) {
+    // Offer and Rejected can't be undone by a later email, so the sender has to fit the company.
+    const final = email?.stage === "Offer" || email?.stage === "Rejected";
+    return { kind: final && !senderFits(email!.from, match.company) ? "review" : "update", row: match };
+  }
 
   // A named role the model is sure is new may still be added (e.g. a second Brightforge role),
   // but not if the model pointed at a row we rejected (invented or another company's).

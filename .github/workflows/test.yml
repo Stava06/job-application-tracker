@@ -1,0 +1,21 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Unit tests
+        run: node --test evals/*.test.ts
+      - name: Sample data set builds
+        run: node evals/build-dataset.ts sample
+      - name: No private files committed
+        run: test -z "$(git ls-files evals/data/private evals/out analysis/out lib/config.ts)"
